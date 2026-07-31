@@ -1,0 +1,11 @@
+.env
+*.log
+data/*
+!data/.gitkeep
+data/m2/
+storage/*
+!storage/.gitkeep
+backend/target/
+frontend/node_modules/
+frontend/dist/
+storage/backend/
