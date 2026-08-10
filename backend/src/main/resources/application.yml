@@ -24,6 +24,9 @@ lab-records:
   storage-dir: ${LAB_RECORD_STORAGE_DIR:../storage/backend}
   cors:
     allowed-origins: ${LAB_RECORD_CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  jwt:
+    secret: ${LAB_RECORD_JWT_SECRET:lab-records-dev-secret-key-1234567890AB}
+    expiration-ms: ${LAB_RECORD_JWT_EXPIRATION_MS:86400000}
 
 ---
 spring:

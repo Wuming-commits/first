@@ -12,6 +12,7 @@ import com.example.labrecords.repository.InstrumentRepository;
 import com.example.labrecords.repository.ParsedRecordRepository;
 import com.example.labrecords.repository.RawFileRepository;
 import com.example.labrecords.repository.SampleRepository;
+import com.example.labrecords.security.SecurityContextHelper;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.LinkedHashMap;
@@ -64,7 +65,7 @@ public class ImportService {
     if (multipartFile.isEmpty()) {
       throw new IllegalArgumentException("Uploaded file is empty");
     }
-    String actor = operator == null || operator.isBlank() ? "tester" : operator;
+    String actor = SecurityContextHelper.currentUsername();
     Instrument instrument = instrumentRepository.findByCode(instrumentCode)
         .orElseThrow(() -> new IllegalArgumentException("Instrument not found: " + instrumentCode));
     Sample sample = sampleRepository.findBySampleCode(sampleCode)

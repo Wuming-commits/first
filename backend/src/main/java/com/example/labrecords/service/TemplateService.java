@@ -5,6 +5,7 @@ import com.example.labrecords.domain.TemplateVersion;
 import com.example.labrecords.dto.TemplateVersionRequest;
 import com.example.labrecords.repository.ProcessingTemplateRepository;
 import com.example.labrecords.repository.TemplateVersionRepository;
+import com.example.labrecords.security.SecurityContextHelper;
 import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
@@ -63,7 +64,7 @@ public class TemplateService {
     version.setVersionNo(nextVersion);
     version.setContentJson(contentJson);
     version.setChangeNote(request.changeNote());
-    version.setCreatedBy(request.operator() == null || request.operator().isBlank() ? "admin" : request.operator());
+    version.setCreatedBy(SecurityContextHelper.currentUsername());
     TemplateVersion saved = templateVersionRepository.save(version);
 
     template.setCurrentVersion(saved);

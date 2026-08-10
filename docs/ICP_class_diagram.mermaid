@@ -1,0 +1,84 @@
+classDiagram
+    class InstrumentFileParser {
+        <<interface>>
+        +supports(parserKey, filename, contentType) boolean
+        +parse(file, ctx) List~ParsedRow~
+    }
+    class Ordered {
+        <<interface>>
+        +getOrder() int
+    }
+    class IcpCsvInstrumentFileParser {
+        -normalizeRow(raw) ParsedRow
+        +supports(parserKey, filename, contentType) boolean
+        +parse(file, ctx) List~ParsedRow~
+        +getOrder() int
+    }
+    class ReferenceDataPdfParser {
+        +parsePdf(path) LiquidStdResult
+    }
+    class LiquidStdResult {
+        +Map~String,BigDecimal~ elementSd
+        +int k
+        +String sourceFileName
+        +boolean fallback
+    }
+    class IcpReportService {
+        +build(rows, templateContent, detectionLimit, params) Map
+        -blankMean(rows, element) BigDecimal
+        -round(element, value) BigDecimal
+        -formatReport(element, value, dl) String
+        -parallelMeans(rows) List
+        -stdChecks(rows, certified) List
+        -spikeRecovery(rows, spiked) List
+    }
+    class IcpProcessingService {
+        +process(IcpProcessRequest) Map
+        -resolveDetectionLimit(req, pdfs) Map
+    }
+    class IcpProcessRequest {
+        +Long csvFileId
+        +List~Long~ pdfFileIds
+        +Map~String,Object~ parameters
+    }
+    class IcpReportExcelExporter {
+        +export(resultJson) byte[]
+    }
+    class ReferenceDataService {
+        +uploadLiquidStd(files) Map
+    }
+    class DataInitializer {
+        +run(args) void
+    }
+    class ParserRegistry {
+        +resolve(parserKey, filename, contentType) InstrumentFileParser
+    }
+    class RawFile
+    class ParsedRecord
+    class TemplateVersion
+    class ProcessingTemplate
+    class ProcessingTask
+    class ProcessingResult
+    class ReferenceData
+    class Instrument
+
+    InstrumentFileParser <|.. IcpCsvInstrumentFileParser
+    Ordered <|.. IcpCsvInstrumentFileParser
+    ParserRegistry o-- InstrumentFileParser
+    IcpProcessingService --> IcpReportService
+    IcpProcessingService --> ReferenceDataPdfParser
+    IcpProcessingService --> RawFile
+    IcpProcessingService --> ParsedRecord
+    IcpProcessingService --> ProcessingTask
+    IcpProcessingService --> ProcessingResult
+    IcpProcessingService ..> IcpProcessRequest : uses
+    IcpReportService ..> TemplateVersion : reads contentJson
+    IcpReportExcelExporter --> ProcessingResult
+    ReferenceDataService --> ReferenceDataPdfParser
+    ReferenceDataPdfParser ..> ReferenceData : saves(optional)
+    ReferenceDataPdfParser ..> LiquidStdResult : returns
+    DataInitializer --> Instrument
+    DataInitializer --> ProcessingTemplate
+    ProcessingTemplate "1" *-- "1" TemplateVersion : currentVersion
+    ProcessingTask "1" *-- "1" ProcessingResult : task
+    RawFile "1" o-- "*" ParsedRecord : records

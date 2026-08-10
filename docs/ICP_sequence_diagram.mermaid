@@ -1,0 +1,46 @@
+sequenceDiagram
+    actor U as 上传员(前端)
+    participant IV as IcpImportView
+    participant IC as ImportController
+    participant IS as ImportService
+    participant ICP as IcpCsvInstrumentFileParser
+    participant RC as ReferenceDataController
+    participant RS as ReferenceDataService
+    participant PDF as ReferenceDataPdfParser
+    participant PC as IcpProcessingController
+    participant IPS as IcpProcessingService
+    participant IR as IcpReportService
+    participant DB as ProcessingResult/Task
+    participant AS as AuditService
+    participant RV as IcpReportView
+    participant EX as IcpReportExcelExporter
+
+    U->>IV: 选 CSV + 2 PDF
+    IV->>IC: POST /api/imports(instrumentCode=ICP-OES-001)
+    IC->>IS: importRawFile(...)
+    IS->>ICP: resolve("icp_csv").parse(...)
+    ICP-->>IS: List<ParsedRow>
+    IS->>DB: 存 RawFile + ParsedRecords
+    IS-->>IV: {file, parsedRecords}
+
+    IV->>RC: POST /api/reference/liquid-std(PDF[])
+    RC->>RS: uploadLiquidStd(files)
+    RS->>PDF: parsePdf(each)
+    PDF-->>RS: LiquidStdResult | null
+    RS-->>IV: {detectionLimit(PDF), source:"PDF" | fallback:true}
+
+    IV->>PC: POST /api/icp/process(IcpProcessRequest{csvFileId,pdfFileIds,parameters})
+    PC->>IPS: process(req)
+    IPS->>DB: 取 ParsedRecords(csv)
+    IPS->>IPS: resolveDetectionLimit(req, pdfs)  // 参数 > PDF > 模板默认
+    IPS->>IR: build(rows, templateContent, detectionLimit, params)
+    IR-->>IPS: report Map(跨行聚合+格式化)
+    IPS->>DB: 存 ProcessingTask(RESULT_GENERATED)+ProcessingResult(PENDING_REVIEW)
+    IPS->>AS: record(RESULT_GENERATED)
+    PC-->>RV: {task, result}
+
+    U->>RV: 查看报告(4 表)
+    U->>RV: 点击「导出 xlsx」
+    RV->>PC: GET /api/icp/report/{resultId}/export
+    PC->>EX: export(resultJson)
+    EX-->>U: xlsx(W26033 版式)

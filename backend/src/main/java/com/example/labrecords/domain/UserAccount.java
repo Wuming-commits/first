@@ -28,6 +28,9 @@ public class UserAccount {
   private Role role;
 
   @Column(nullable = false)
+  private String password;
+
+  @Column(nullable = false)
   private Instant createdAt = Instant.now();
 
   public Long getId() {
@@ -56,6 +59,14 @@ public class UserAccount {
 
   public void setRole(Role role) {
     this.role = role;
+  }
+
+  public String getPassword() {
+    return password;
+  }
+
+  public void setPassword(String password) {
+    this.password = password;
   }
 
   public Instant getCreatedAt() {

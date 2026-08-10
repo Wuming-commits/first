@@ -15,6 +15,44 @@ services:
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_0900_ai_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot_password"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: lab-records-backend
+    environment:
+      LAB_RECORD_DB_URL: jdbc:mysql://mysql:3306/lab_records?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+      LAB_RECORD_DB_USER: lab_user
+      LAB_RECORD_DB_PASSWORD: lab_password
+      LAB_RECORD_STORAGE_DIR: /app/storage
+      LAB_RECORD_CORS_ALLOWED_ORIGINS: http://localhost
+      LAB_RECORD_JWT_SECRET: change-me-in-production-use-a-32-byte-random-secret
+      LAB_RECORD_JWT_EXPIRATION_MS: 86400000
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - backend-storage:/app/storage
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/health", "||", "exit", "1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build: ./frontend
+    container_name: lab-records-frontend
+    ports:
+      - "8088:80"
+    depends_on:
+      - backend
 
 volumes:
   lab-records-mysql:
+  backend-storage:

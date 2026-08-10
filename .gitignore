@@ -9,3 +9,5 @@ backend/target/
 frontend/node_modules/
 frontend/dist/
 storage/backend/
+frontend/.build-tmp/
+frontend/dist_verify/

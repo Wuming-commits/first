@@ -13,6 +13,7 @@ import com.example.labrecords.repository.ProcessingTaskRepository;
 import com.example.labrecords.repository.ProcessingTemplateRepository;
 import com.example.labrecords.repository.RawFileRepository;
 import com.example.labrecords.repository.TemplateVersionRepository;
+import com.example.labrecords.security.SecurityContextHelper;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -60,7 +61,7 @@ public class ProcessingService {
     RawFile file = rawFileRepository.findById(request.fileId())
         .orElseThrow(() -> new IllegalArgumentException("File not found: " + request.fileId()));
     TemplateVersion templateVersion = resolveTemplateVersion(request, file);
-    String actor = request.operator() == null || request.operator().isBlank() ? "tester" : request.operator();
+    String actor = SecurityContextHelper.currentUsername();
     Map<String, Object> parameters = request.parameters() == null ? new LinkedHashMap<>() : request.parameters();
 
     ProcessingTask task = new ProcessingTask();

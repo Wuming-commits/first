@@ -5,6 +5,7 @@ import com.example.labrecords.domain.ReviewRecord;
 import com.example.labrecords.dto.ReviewRequest;
 import com.example.labrecords.repository.ProcessingResultRepository;
 import com.example.labrecords.repository.ReviewRecordRepository;
+import com.example.labrecords.security.SecurityContextHelper;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.stereotype.Service;
@@ -36,7 +37,7 @@ public class ReviewService {
     if (!decision.equals("approved") && !decision.equals("rejected")) {
       throw new IllegalArgumentException("decision must be approved or rejected");
     }
-    String reviewer = request.reviewer() == null || request.reviewer().isBlank() ? "reviewer" : request.reviewer();
+    String reviewer = SecurityContextHelper.currentUsername();
 
     ReviewRecord review = new ReviewRecord();
     review.setResult(result);
